@@ -511,7 +511,8 @@
   function showVol(r) {
     if (!r || r.max == null) return;
     $('#volbar').style.transform = 'scaleX(' + (r.muted ? 0 : r.volume / r.max) + ')';
-    $('#volnum').textContent = r.muted ? 'Muted' : r.volume;
+    // A percentage, the same number the TV's control panel shows.
+    $('#volnum').textContent = r.muted ? 'Muted' : Math.round(r.volume / r.max * 100) + '%';
   }
   $$('[data-key]').forEach((b) => b.onclick = async () => {
     buzz();
