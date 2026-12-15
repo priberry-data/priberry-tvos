@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Priberry TV OS</string>
+    <string name="key_service_label">Priberry TV OS control panel</string>
+    <string name="key_service_description">Hold the Menu button on the remote to open the control panel (time, brightness, volume, sleep timer and settings) over any app. It only listens for that button; it does not read the screen or what you type.</string>
+</resources>

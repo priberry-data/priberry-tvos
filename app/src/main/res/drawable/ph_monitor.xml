@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn to match Phosphor Icons (regular): monitor -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="16"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M40,48H216a16,16,0,0,1,16,16V176a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V64A16,16,0,0,1,40,48ZM96,224h64M128,192v32" />
+</vector>

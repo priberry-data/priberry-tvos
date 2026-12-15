@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn to match Phosphor Icons (regular): toggle, for the control panel -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="16"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M80,56H176a72,72,0,0,1,0,144H80A72,72,0,0,1,80,56ZM176,160a32,32,0,1,0-32-32A32,32,0,0,0,176,160Z" />
+</vector>

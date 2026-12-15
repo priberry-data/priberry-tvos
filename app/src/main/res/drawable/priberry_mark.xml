@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Priberry mark (seven berries), from priberry.com brand files. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="26dp" android:height="23.6dp"
+    android:viewportWidth="236" android:viewportHeight="214">
+    <path android:fillColor="#B3265F" android:pathData="M40.00,38.00a38.00,38.00 0 1,0 76.00,0a38.00,38.00 0 1,0 -76.00,0z" />
+    <path android:fillColor="#F29AB9" android:pathData="M120.00,38.00a38.00,38.00 0 1,0 76.00,0a38.00,38.00 0 1,0 -76.00,0z" />
+    <path android:fillColor="#B3265F" android:pathData="M0.00,107.00a38.00,38.00 0 1,0 76.00,0a38.00,38.00 0 1,0 -76.00,0z" />
+    <path android:fillColor="#8A1B49" android:pathData="M80.00,107.00a38.00,38.00 0 1,0 76.00,0a38.00,38.00 0 1,0 -76.00,0z" />
+    <path android:fillColor="#B3265F" android:pathData="M160.00,107.00a38.00,38.00 0 1,0 76.00,0a38.00,38.00 0 1,0 -76.00,0z" />
+    <path android:fillColor="#8A1B49" android:pathData="M40.00,176.00a38.00,38.00 0 1,0 76.00,0a38.00,38.00 0 1,0 -76.00,0z" />
+    <path android:fillColor="#B3265F" android:pathData="M120.00,176.00a38.00,38.00 0 1,0 76.00,0a38.00,38.00 0 1,0 -76.00,0z" />
+</vector>
