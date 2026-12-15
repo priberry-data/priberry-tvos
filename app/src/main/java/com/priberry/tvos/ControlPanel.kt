@@ -180,7 +180,7 @@ class ControlPanel(private val service: AccessibilityService) {
         }
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(22f), dp(16f), dp(22f), dp(16f))
+            setPadding(dp(22f), dp(12f), dp(22f), dp(12f))
             clipChildren = false
             clipToPadding = false
         }
@@ -199,13 +199,13 @@ class ControlPanel(private val service: AccessibilityService) {
             date.text = "${DateFormat.format("EEEE, d MMMM", cal)}  ·  ${connection()}"
         }
 
-        col.addView(gap(12f))
+        col.addView(gap(10f))
         col.addView(slider(R.drawable.ph_sun, "Brightness", ::brightness, ::setBrightness, floor = Brightness.FLOOR).also { firstFocus = it })
         col.addView(gap(8f))
         col.addView(slider(R.drawable.ph_speaker_high, "Volume", ::volume, ::setVolume))
         col.addView(gap(8f))
         col.addView(sleepRow())
-        col.addView(gap(12f))
+        col.addView(gap(10f))
 
         // Ambience, straight from the remote: room light (stays open, cycles Full, Soft, Off),
         // the screensaver now, and Customise for everything else.
@@ -213,12 +213,12 @@ class ControlPanel(private val service: AccessibilityService) {
         // Mood: background, colours, room light and screensaver in one press (cycles through them).
         ambience.addView(stateTile(R.drawable.ph_sun, { Moods.label(Moods.current(Prefs(ctx))) }) {
             Moods.next(ctx)
-        }, LinearLayout.LayoutParams(0, dp(66f), 1f))
+        }, LinearLayout.LayoutParams(0, dp(60f), 1f))
         ambience.addView(tile(R.drawable.ph_cloud_moon, "Screensaver") { Screensaver.start(ctx) },
-            LinearLayout.LayoutParams(0, dp(66f), 1f).apply { leftMargin = dp(8f) })
+            LinearLayout.LayoutParams(0, dp(60f), 1f).apply { leftMargin = dp(8f) })
         ambience.addView(tile(R.drawable.ph_sliders, "Customise") {
             launch(Intent(ctx, CustomizeActivity::class.java))
-        }, LinearLayout.LayoutParams(0, dp(66f), 1f).apply { leftMargin = dp(8f) })
+        }, LinearLayout.LayoutParams(0, dp(60f), 1f).apply { leftMargin = dp(8f) })
         col.addView(ambience, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         col.addView(gap(8f))
 
@@ -237,7 +237,7 @@ class ControlPanel(private val service: AccessibilityService) {
             val row = LinearLayout(ctx).apply { clipChildren = false }
             for (i in rowStart until minOf(rowStart + 3, shortcuts.size)) {
                 val (icon, label, action) = shortcuts[i]
-                row.addView(tile(icon, label, action), LinearLayout.LayoutParams(0, dp(66f), 1f).apply {
+                row.addView(tile(icon, label, action), LinearLayout.LayoutParams(0, dp(60f), 1f).apply {
                     if (i % 3 != 0) leftMargin = dp(8f)
                 })
             }
