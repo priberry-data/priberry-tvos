@@ -124,6 +124,11 @@ object Speed {
         return if (l == a.packageName || l.isBlank()) a.packageName.substringAfterLast('.').replaceFirstChar { it.uppercase() } else l
     }
 
+    /** Still on the TV at all (an update can remove an app that was switched off). */
+    fun installed(ctx: Context, pkg: String): Boolean = try {
+        ctx.packageManager.getApplicationInfo(pkg, PackageManager.MATCH_DISABLED_COMPONENTS); true
+    } catch (e: PackageManager.NameNotFoundException) { false }
+
     fun isOn(ctx: Context, pkg: String): Boolean = try {
         ctx.packageManager.getApplicationInfo(pkg, PackageManager.MATCH_DISABLED_COMPONENTS).enabled
     } catch (e: PackageManager.NameNotFoundException) { false }
@@ -151,6 +156,8 @@ class SpeedActivity : Activity() {
     private lateinit var allow: TextView
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+    /** True while "Turn everything back on" works; a second press waits for the first. Main thread only. */
+    private var restoring = false
     private var firstRow: View? = null
     private var waiting = false
 
@@ -270,11 +277,17 @@ class SpeedActivity : Activity() {
             rest.forEach { a -> list.addView(appRow(a, states[a.pkg] == true)) }
         }
         // One press puts back everything Priberry switched off, and nothing else.
-        val switchedOff = Prefs(this).speedOff.filter { !Speed.isOn(this, it) }
+        // Forget apps that are gone from the TV, so the count never includes one that can't come back.
+        val prefs = Prefs(this)
+        val gone = prefs.speedOff.filterNot { Speed.installed(this, it) }
+        if (gone.isNotEmpty()) prefs.speedOff = prefs.speedOff - gone.toSet()
+        val switchedOff = prefs.speedOff.filter { !Speed.isOn(this, it) }
         if (port && AdbLink.linked(this) && switchedOff.isNotEmpty()) {
             list.addView(section("Undo"))
             lateinit var value: TextView
             val r = row(null, "Turn everything back on", count(switchedOff.size)) {
+                if (restoring) return@row
+                restoring = true
                 value.text = "Turning on…"
                 restoreAll(switchedOff)
             }
@@ -341,7 +354,9 @@ class SpeedActivity : Activity() {
             val prefs = Prefs(this)
             var failed = 0
             for (pkg in pkgs) {
-                AdbLink.setApp(applicationContext, pkg, true)
+                if (!Speed.installed(this, pkg)) { prefs.speedOff = prefs.speedOff - pkg; continue }
+                // The TV's link is down: say so now rather than wait on every app.
+                if (!AdbLink.setApp(applicationContext, pkg, true)) { failed++; continue }
                 var on = false
                 for (i in 0 until 10) {
                     Thread.sleep(300)
@@ -351,6 +366,7 @@ class SpeedActivity : Activity() {
                 if (on) prefs.speedOff = prefs.speedOff - pkg else failed++
             }
             main.post {
+                restoring = false
                 if (isDestroyed) return@post
                 val msg = if (failed == 0) "Everything is back on" else "${count(failed)} didn't come back on. Try again."
                 Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
