@@ -3,7 +3,8 @@
      tiles, moods), Customise, Speed up, a phone remote served on the home Wi-Fi only (code-protected),
      a photo and video viewer, a screensaver, and an optional accessibility service that only listens
      for the Menu button. No microphone, no location, no accounts. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -13,9 +14,16 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Keeps the phone page answering while another app is on screen (see ServerService). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14 and later refuse a foreground service that doesn't say what it is for. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- The control panel's brightness: the TV's own backlight setting (granted by the owner, 14 Dec 2026). -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Android 11 and later hide other apps from each other. A home screen has to list them, and Speed up
+         has to see every home, keyboard and TV input so it never offers to switch one off. -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
 
     <application
         android:name=".App"
@@ -87,7 +95,12 @@
 
         <service
             android:name=".ServerService"
-            android:exported="false" />
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Serves the phone remote page to the home Wi-Fi while another app is on screen" />
+        </service>
 
         <!-- Holding Menu on the remote opens the control panel over any app (see KeyService). Off until
              turned on in Settings > Accessibility; it only filters key presses. -->

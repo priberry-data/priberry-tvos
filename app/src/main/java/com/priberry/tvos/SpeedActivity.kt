@@ -2,6 +2,7 @@ package com.priberry.tvos
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -10,9 +11,12 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -160,6 +164,13 @@ class SpeedActivity : Activity() {
     private var restoring = false
     private var firstRow: View? = null
     private var waiting = false
+    /**
+     * Android 11 and later keep the debug link on a port that changes, so Priberry can't use it by itself.
+     * There, a row opens the app's own page in the TV's Settings, which has Disable on it.
+     */
+    private var byHand = false
+    /** The app whose Settings page is open, and its row's state: read again on return. */
+    private var opened: Pair<String, TextView>? = null
 
     private fun dp(v: Float): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, resources.displayMetrics).toInt()
 
@@ -234,6 +245,15 @@ class SpeedActivity : Activity() {
         load()
     }
 
+    override fun onResume() {
+        super.onResume()
+        opened?.let { (pkg, value) ->
+            value.text = state(Speed.isOn(this, pkg))
+            showMemory()
+        }
+        opened = null
+    }
+
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
         io.shutdownNow()
@@ -258,7 +278,11 @@ class SpeedActivity : Activity() {
     private fun build(apps: List<Speed.App>, states: Map<String, Boolean>, port: Boolean) {
         list.removeAllViews()
         firstRow = null
-        if (!port) {
+        byHand = !port && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+        if (byHand) {
+            allow.text = "Choose an app to open its page in the TV's Settings, then choose Disable. The same page turns it back on."
+            list.addView(allow)
+        } else if (!port) {
             allow.text = "To switch apps off, turn on Developer options (Settings > Device Preferences > About: press Build 7 times), then USB debugging or Network debugging, and try again."
             list.addView(allow)
         } else if (!AdbLink.linked(this)) {
@@ -318,6 +342,11 @@ class SpeedActivity : Activity() {
     private fun appRow(a: Speed.App, on: Boolean): View {
         lateinit var value: TextView
         val r = row(a.icon, a.label, state(on)) {
+            if (byHand) {
+                opened = a.pkg to value
+                openPage(a.pkg)
+                return@row
+            }
             if (!AdbLink.linked(this)) {
                 Toast.makeText(this, "Allow switching apps off first", Toast.LENGTH_SHORT).show()
                 return@row
@@ -344,6 +373,14 @@ class SpeedActivity : Activity() {
         }
         value = r.getChildAt(r.childCount - 1) as TextView
         return r
+    }
+
+    private fun openPage(pkg: String) {
+        try {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, "This TV has no page for that app", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun count(n: Int) = if (n == 1) "1 app" else "$n apps"

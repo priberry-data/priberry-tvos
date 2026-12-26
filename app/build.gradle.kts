@@ -24,8 +24,8 @@ android {
         applicationId = "com.priberry.tvos"
         minSdk = 28
         targetSdk = 34
-        versionCode = 4
-        versionName = "3.1"
+        versionCode = 5
+        versionName = "3.1.1"
     }
 
     // The public edition is signed with Priberry's own release key when this machine has it

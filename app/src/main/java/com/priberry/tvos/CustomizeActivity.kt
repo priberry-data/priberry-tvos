@@ -425,7 +425,7 @@ class CustomizeActivity : Activity() {
         try {
             startActivity(Intent(Settings.ACTION_DREAM_SETTINGS))
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, "Screensaver settings aren't available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "This TV has no setting for choosing a screensaver", Toast.LENGTH_SHORT).show()
         }
     }
 
