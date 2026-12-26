@@ -155,6 +155,7 @@ class SpeedActivity : Activity() {
 
     private lateinit var medium: Typeface
     private lateinit var list: LinearLayout
+    private lateinit var about: TextView
     private lateinit var memory: TextView
     private lateinit var memoryNote: TextView
     private lateinit var allow: TextView
@@ -210,7 +211,8 @@ class SpeedActivity : Activity() {
                 LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { leftMargin = dp(10f) })
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { bottomMargin = dp(14f) })
         left.addView(text(30f, Color.WHITE).apply { text = "Speed up" })
-        left.addView(text(17f, SECONDARY).apply {
+        about = text(17f, SECONDARY)
+        left.addView(about.apply {
             text = "Switch off the apps you never use. They stop starting by themselves and stop taking memory. Nothing is deleted: switch any app back on here."
             setLineSpacing(dp(4f).toFloat(), 1f)
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12f) })
@@ -280,7 +282,9 @@ class SpeedActivity : Activity() {
         firstRow = null
         byHand = !port && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
         if (byHand) {
-            allow.text = "Choose an app to open its page in the TV's Settings, then choose Disable. The same page turns it back on."
+            // Settings offers Disable only for apps that came with the TV; for the rest it offers Uninstall.
+            about.text = "Stop the apps you never use from starting by themselves and taking memory. This TV makes the change on its own Settings page."
+            allow.text = "Choose an app to open its page. Apps that came with the TV can be disabled, and enabled again. Apps you added can only be uninstalled, which deletes them."
             list.addView(allow)
         } else if (!port) {
             allow.text = "To switch apps off, turn on Developer options (Settings > Device Preferences > About: press Build 7 times), then USB debugging or Network debugging, and try again."

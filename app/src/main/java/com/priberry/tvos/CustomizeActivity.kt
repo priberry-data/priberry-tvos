@@ -430,6 +430,11 @@ class CustomizeActivity : Activity() {
     }
 
     private fun preview() {
+        // The system starts whichever screensaver is chosen, so without this it would preview someone else's.
+        if (!isOurScreensaver()) {
+            Toast.makeText(this, "Choose “Home clock” as the TV's screensaver first", Toast.LENGTH_SHORT).show()
+            return
+        }
         if (!Screensaver.start(this)) Toast.makeText(this, "Couldn't start the screensaver", Toast.LENGTH_SHORT).show()
     }
 
